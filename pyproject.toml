@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dlyolo"
+version = "0.1.0"
+description = "Ultralytics-compatible implementation and weight converter for the DL-YOLO paper architecture"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "ultralytics==8.4.55",
+]
+
+[tool.setuptools.packages.find]
+include = ["dlyolo*"]
+
+[tool.setuptools.package-data]
+dlyolo = ["cfg/*.yaml"]
