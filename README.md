@@ -1,23 +1,19 @@
 # dl-yolo
 
-Ultralytics-совместимая реализация архитектуры DL-YOLO и конвертер весов
-обычного YOLO в DL-YOLO.
 
 > "DL-YOLO: A Multi-Scale Feature Fusion Detection Algorithm for Low-Light
 > Environments", *Computers, Materials & Continua* (CMC), 2026.
 > https://www.techscience.com/cmc/v87n2/66579
 
-Пакет не модифицирует установленный `ultralytics` на диске — вся интеграция
-делается рантайм-регистрацией модулей (см. [Как это устроено](#как-это-устроено)).
 
 ## Установка
 
 `dlyolo` не опубликован на PyPI — устанавливается из клонированного репозитория:
 
 ```bash
-git clone <this-repo>
+git clone 
 cd dl-yolo
-pip install -e .   # подтянет torch и ultralytics==8.4.55 как зависимости
+pip install -e .   # подтянет torch и ultralytics>=8.4.x
 ```
 
 ## Возможности
@@ -40,7 +36,7 @@ pip install -e .   # подтянет torch и ultralytics==8.4.55 как зав
 Конвертация весов через CLI:
 
 ```bash
-python -m dlyolo.convert path/to/yolo11s.pt path/to/dlyolo11s.pt
+python dlyolo.convert path/to/yolo11s.pt path/to/dlyolo11s.pt
 ```
 
 Дальше — обычное обучение через ultralytics:
@@ -59,7 +55,7 @@ model.train(data="coco8.yaml", epochs=100)          # стандартный ц�
 из исходного чекпоинта):
 
 ```bash
-python -m dlyolo.convert yolo11m.pt dlyolo11m_custom.pt --scale m --nc 5
+python dlyolo.convert yolo11m.pt dlyolo11m_custom.pt --scale m --nc 5
 ```
 
 или через Python API:
@@ -74,7 +70,7 @@ print(report["params_transferred_pct"])  # доля перенесённых п�
 — доля перенесённых весов будет ниже, так как совпадает меньше слоёв:
 
 ```bash
-python -m dlyolo.convert yolov8n.pt dlyolo11n_from_v8.pt --scale n
+python dlyolo.convert yolov8n.pt dlyolo11n_from_v8.pt --scale n
 ```
 
 **Обучение с лоссом WIoU-v3 из статьи** вместо штатного CIoU:
@@ -119,11 +115,6 @@ backbone, `C3k2-DWR` заменяет `C3k2` в neck. `dlyolo/cfg/dlyolo11.yaml`
 индексами слоёв, теми же `SPPF`/`C2PSA`/`Detect`, только с заменой этих
 конкретных блоков.
 
-Ultralytics не даёт официального способа добавить свои модули в
-YAML-парсер без правки самого пакета — `dlyolo/registry.py` решает это,
-подменяя `ultralytics.nn.tasks.parse_model` в рантайме на копию, которая
-дополнительно знает про `MSFConv`/`C3k2DWR`, но ведёт себя тождественно
-штатной для всего остального (это проверено отдельно).
 
 Конвертер (`dlyolo/convert.py`) строит модель DL-YOLO нужного scale/nc и
 переносит из исходного чекпоинта каждый тензор, совпавший по
@@ -133,6 +124,3 @@ YAML-парсер без правки самого пакета — `dlyolo/regi
 переносятся один в один; новые/изменившиеся слои (`MSFConv`, внутренности
 `C3k2DWR`) инициализируются заново.
 
-Подробности по допущениям, сделанным там, где статья не публикует точных
-гиперпараметров, и по результатам проверки корректности — в отдельных
-(незакоммиченных) заметках разработки, не входящих в этот README.
