@@ -3,4 +3,5 @@ __pycache__/
 *.egg-info/
 runs/
 *.pt
+!weights/*.pt
 IMPLEMENTATION_NOTES.md
